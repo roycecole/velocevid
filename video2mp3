@@ -1,0 +1,219 @@
+#!/usr/bin/env bash
+# video2mp3 — 把影片（mp4、mov、mkv…）轉成 mp3 音檔
+# 需要 ffmpeg（brew install ffmpeg）
+# 相容 macOS 內建的 bash 3.2
+
+set -euo pipefail
+
+VIDEO_EXTS="mp4|m4v|mov|mkv|avi|webm|flv|wmv|ts"
+
+# ---------------------------------------------------------------------------
+# 工作者模式：轉換單一檔案。由主程式透過 xargs 呼叫，可同時跑多個。
+#   video2mp3 --worker <序號> <輸入檔> <輸出檔>
+# 設定由環境變數 V2M_* 傳入，結果寫進 V2M_STATUS 檔案。
+# ---------------------------------------------------------------------------
+if [[ "${1:-}" == "--worker" ]]; then
+  idx="$2"; in="$3"; out="$4"
+  tag="[$idx/$V2M_TOTAL]"
+  dir="$(dirname "$out")"
+  name="${out##*/}"
+  part="$dir/.${name}.part"   # 先寫到暫存檔，成功才改名，避免留下不完整的 mp3
+
+  record() { echo "$1" >> "$V2M_STATUS"; }
+
+  cleanup() {
+    rm -f "$part"
+  }
+  trap 'cleanup; exit 130' INT TERM
+  trap 'cleanup' EXIT
+
+  if [[ "$V2M_FORCE" != 1 && -e "$out" ]]; then
+    echo "$tag 跳過（已存在）：$out"
+    record skip; exit 0
+  fi
+
+  if [[ -z "$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$in" 2>/dev/null)" ]]; then
+    echo "$tag 失敗：$in 沒有音軌" >&2
+    record fail; exit 0
+  fi
+
+  mkdir -p "$dir"
+  echo "$tag 轉換中：$in → $out"
+
+  if [[ -n "$V2M_QUALITY" ]]; then
+    audio_opts=(-q:a "$V2M_QUALITY")
+  else
+    audio_opts=(-b:a "$V2M_BITRATE")
+  fi
+  # 壓縮靜音：開頭與中間、結尾超過 N 秒的靜音都縮成 N 秒，短於 N 秒的不動
+  if [[ -n "$V2M_SILENCE" ]]; then
+    th="${V2M_THRESHOLD}dB"
+    audio_opts+=(-af "silenceremove=start_periods=1:start_silence=$V2M_SILENCE:start_threshold=$th:stop_periods=-1:stop_duration=$V2M_SILENCE:stop_threshold=$th")
+  fi
+  # 同時跑多個時不顯示即時進度，免得畫面混在一起
+  if [[ "$V2M_JOBS" -gt 1 ]]; then stats=(-nostats); else stats=(-stats); fi
+
+  if ffmpeg -hide_banner -loglevel error "${stats[@]}" -y \
+       -i "$in" -vn -map 0:a:0 -c:a libmp3lame "${audio_opts[@]}" \
+       -map_metadata 0 -id3v2_version 3 -f mp3 "$part" </dev/null \
+     && mv -f "$part" "$out"; then
+    record ok
+  else
+    echo "$tag 失敗：$in" >&2
+    record fail
+  fi
+  exit 0
+fi
+
+# ---------------------------------------------------------------------------
+# 主程式
+# ---------------------------------------------------------------------------
+BITRATE="192k"
+QUALITY=""
+SILENCE=""
+THRESHOLD="-50"
+OUTDIR=""
+FORCE=0
+RECURSIVE=0
+JOBS="$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 2)"
+
+usage() {
+  cat <<'EOF'
+用法：video2mp3 [選項] <影片檔或資料夾>...
+
+把影片轉成 mp3。給資料夾時會轉換裡面所有影片。
+
+選項：
+  -b <位元率>   固定位元率（CBR），預設 192k（例如 128k、256k、320k）
+  -q <0-9>      改用可變位元率（VBR），0 音質最好、9 檔案最小；
+                常用 2（約 190kbps）。指定 -q 時會忽略 -b
+  -s <秒>       壓縮靜音：超過這個秒數的空白都縮短成這個秒數
+                （例如 -s 3：10 秒空白變 3 秒，1 秒空白不動）
+  -t <dB>       多小聲算靜音，預設 -50（dB）；背景有雜音時可調成 -40 或 -35
+  -r            連子資料夾一起轉；搭配 -o 時保留原本的資料夾結構
+  -j <數量>     同時轉幾個檔案，預設為 CPU 核心數
+  -o <資料夾>   輸出資料夾，預設和原影片放在一起
+  -f            輸出檔已存在時直接覆蓋（預設會跳過）
+  -h            顯示這段說明
+
+範例：
+  video2mp3 movie.mp4
+  video2mp3 -q 2 -o ~/Music a.mp4 b.mov
+  video2mp3 -s 3 lecture.mp4
+  video2mp3 -r -j 4 -o ~/Music/converted ~/Downloads/videos
+EOF
+}
+
+while getopts ":b:q:s:t:o:j:frh" opt; do
+  case "$opt" in
+    b) BITRATE="$OPTARG" ;;
+    q) QUALITY="$OPTARG" ;;
+    s) SILENCE="$OPTARG" ;;
+    t) THRESHOLD="${OPTARG%dB}"; THRESHOLD="${THRESHOLD%db}" ;;
+    o) OUTDIR="$OPTARG" ;;
+    j) JOBS="$OPTARG" ;;
+    f) FORCE=1 ;;
+    r) RECURSIVE=1 ;;
+    h) usage; exit 0 ;;
+    :) echo "錯誤：-$OPTARG 需要一個值" >&2; exit 2 ;;
+    \?) echo "錯誤：不認識的選項 -$OPTARG" >&2; usage >&2; exit 2 ;;
+  esac
+done
+shift $((OPTIND - 1))
+
+if [[ $# -eq 0 ]]; then
+  usage >&2
+  exit 2
+fi
+if [[ -n "$QUALITY" && ! "$QUALITY" =~ ^[0-9]$ ]]; then
+  echo "錯誤：-q 必須是 0 到 9" >&2; exit 2
+fi
+if [[ ! "$JOBS" =~ ^[1-9][0-9]*$ ]]; then
+  echo "錯誤：-j 必須是正整數" >&2; exit 2
+fi
+if [[ -n "$SILENCE" && ! "$SILENCE" =~ ^([0-9]+\.?[0-9]*|\.[0-9]+)$ ]]; then
+  echo "錯誤：-s 必須是秒數（例如 3 或 1.5）" >&2; exit 2
+fi
+if [[ -n "$SILENCE" && ! "$SILENCE" =~ [1-9] ]]; then
+  echo "錯誤：-s 必須大於 0" >&2; exit 2
+fi
+if [[ ! "$THRESHOLD" =~ ^-[0-9]+\.?[0-9]*$ ]]; then
+  echo "錯誤：-t 必須是負的 dB 值（例如 -50）" >&2; exit 2
+fi
+for cmd in ffmpeg ffprobe; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "錯誤：找不到 $cmd，請先執行 brew install ffmpeg" >&2
+    exit 1
+  fi
+done
+
+# 收集要轉的檔案：每個檔案一組「輸入、輸出」
+inputs=()
+outputs=()
+missing=0
+
+add_file() {
+  local in="$1" rel="$2"   # rel：相對於輸出資料夾的路徑（不含副檔名）
+  local out
+  if [[ -n "$OUTDIR" ]]; then
+    out="$OUTDIR/$rel.mp3"
+  else
+    out="${in%.*}.mp3"
+  fi
+  inputs+=("$in")
+  outputs+=("$out")
+}
+
+shopt -s nocasematch
+for arg in "$@"; do
+  if [[ -d "$arg" ]]; then
+    root="${arg%/}"
+    depth=(-maxdepth 1)
+    [[ $RECURSIVE -eq 1 ]] && depth=()
+    count=0
+    while IFS= read -r -d '' f; do
+      [[ "$f" =~ \.($VIDEO_EXTS)$ ]] || continue
+      rel="${f#"$root"/}"
+      add_file "$f" "${rel%.*}"
+      count=$((count + 1))
+    done < <(find "$root" ${depth[@]+"${depth[@]}"} -type f ! -name '.*' -print0 | sort -z)
+    [[ $count -eq 0 ]] && echo "資料夾裡沒有影片：$arg"
+  elif [[ -f "$arg" ]]; then
+    name="${arg##*/}"
+    add_file "$arg" "${name%.*}"
+  else
+    echo "找不到檔案：$arg" >&2
+    missing=$((missing + 1))
+  fi
+done
+shopt -u nocasematch
+
+total=${#inputs[@]}
+if [[ $total -eq 0 ]]; then
+  echo "沒有可以轉換的影片"
+  [[ $missing -eq 0 ]]; exit
+fi
+
+[[ $JOBS -gt $total ]] && JOBS=$total
+[[ -n "$OUTDIR" ]] && mkdir -p "$OUTDIR"
+
+STATUS="$(mktemp -t video2mp3)"
+trap 'rm -f "$STATUS"' EXIT
+trap 'echo; echo "已中斷，未完成的檔案已清除" >&2; exit 130' INT TERM
+
+export V2M_TOTAL=$total V2M_STATUS="$STATUS" V2M_FORCE=$FORCE \
+       V2M_QUALITY="$QUALITY" V2M_BITRATE="$BITRATE" V2M_JOBS=$JOBS \
+       V2M_SILENCE="$SILENCE" V2M_THRESHOLD="$THRESHOLD"
+
+start=$SECONDS
+for ((i = 0; i < total; i++)); do
+  printf '%s\0%s\0%s\0' "$((i + 1))" "${inputs[$i]}" "${outputs[$i]}"
+done | xargs -0 -n 3 -P "$JOBS" "$BASH" "$0" --worker || true
+
+ok=$(grep -c '^ok$' "$STATUS" || true)
+skip=$(grep -c '^skip$' "$STATUS" || true)
+fail=$(grep -c '^fail$' "$STATUS" || true)
+fail=$((fail + missing))
+
+echo "完成：成功 $ok，跳過 $skip，失敗 $fail（共 $total 個，耗時 $((SECONDS - start)) 秒，同時 $JOBS 個）"
+[[ $fail -eq 0 ]]

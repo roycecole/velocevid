@@ -1,0 +1,23 @@
+{
+  "name": "video2audio",
+  "private": true,
+  "description": "影片轉音檔：純靜態、可離線的網頁版（ffmpeg.wasm）",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "serve": "python3 scripts/serve.py web",
+    "serve:lan": "python3 scripts/serve.py web --lan",
+    "serve:m0": "python3 scripts/serve.py m0 --port 8787",
+    "serve:pages": "python3 scripts/serve.py web --pages",
+    "stamp": "python3 scripts/prefill-html.py && python3 scripts/stamp-sw.py",
+    "test": "node tests/run.mjs",
+    "test:full": "node tests/run.mjs --full",
+    "test:media": "node tests/make-media.mjs"
+  },
+  "dependencies": {
+    "@ffmpeg/core": "0.12.10",
+    "@ffmpeg/core-mt": "0.12.10",
+    "@ffmpeg/ffmpeg": "0.12.15",
+    "@ffmpeg/util": "0.12.2"
+  },
+  "type": "module"
+}

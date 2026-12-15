@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M0 · ffmpeg.wasm 驗證</title>
+<style>
+  body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",system-ui,sans-serif;margin:24px;color:#1F1D3A;background:#F4F3FB}
+  h1{font-size:20px;margin:0 0 4px}
+  .muted{color:#5F5D7C}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+  button{font:inherit;font-weight:600;padding:8px 14px;border-radius:10px;border:1px solid #D8D5EE;background:#fff;cursor:pointer}
+  button.primary{background:#6D5DF0;border-color:#6D5DF0;color:#fff}
+  button:disabled{opacity:.5;cursor:wait}
+  table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
+  th,td{padding:7px 10px;border-bottom:1px solid #ECEAF7;text-align:left;vertical-align:top}
+  th{background:#EEEEF8;font-size:12.5px}
+  td.ok{color:#1C7C52;font-weight:700} td.fail{color:#C93556;font-weight:700} td.run{color:#6D5DF0;font-weight:700}
+  pre{background:#1F1D3A;color:#E7E5FA;padding:12px;border-radius:12px;max-height:260px;overflow:auto;font-size:12px;white-space:pre-wrap}
+  .caps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
+  .cap{padding:3px 9px;border-radius:99px;font-size:12.5px;font-weight:600;background:#E2F5EC;color:#1C7C52}
+  .cap.no{background:#FDE7EC;color:#C93556}
+</style>
+</head>
+<body>
+<h1>M0 · ffmpeg.wasm 驗證</h1>
+<p class="muted" id="env"></p>
+<div class="bar">
+  <button class="primary" id="b-quick" disabled>執行快速測試</button>
+  <button id="b-long" disabled>執行長檔與大檔測試</button>
+  <label class="muted">或用自己的檔案轉 MP3：<input type="file" id="own" accept="video/*,audio/*" disabled></label>
+</div>
+<h2 style="font-size:16px">格式與濾鏡支援</h2>
+<div class="caps" id="caps"><span class="muted">尚未檢查</span></div>
+<h2 style="font-size:16px">測試結果</h2>
+<table>
+  <thead><tr><th>#</th><th>測試</th><th>輸入方式</th><th>結果</th><th>耗時</th><th>速度</th><th>輸出大小</th><th>輸出長度</th><th>預期長度</th><th>備註</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<h2 style="font-size:16px">ffmpeg 記錄（最後 200 行）</h2>
+<pre id="log"></pre>
+<script type="module" src="m0.js"></script>
+</body>
+</html>

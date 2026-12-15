@@ -1,0 +1,15 @@
+{
+  "name": "video2audio-m0",
+  "private": true,
+  "description": "M0：驗證 ffmpeg.wasm 的格式支援、速度與記憶體上限",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "serve": "python3 scripts/serve.py"
+  },
+  "dependencies": {
+    "@ffmpeg/core": "0.12.10",
+    "@ffmpeg/core-mt": "0.12.10",
+    "@ffmpeg/ffmpeg": "0.12.15",
+    "@ffmpeg/util": "0.12.2"
+  }
+}

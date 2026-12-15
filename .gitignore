@@ -1,0 +1,20 @@
+# 套件（npm install 會裝回來）
+node_modules/
+
+# 測試用的媒體檔和輸出（npm run test:media 會產生）
+tests/media/
+tests/out/
+
+# M0 驗證頁：轉檔引擎從 m0/node_modules 複製（cd m0 && npm install && npm run vendor），測試影片是暫存區的連結
+m0/vendor/
+m0/media
+
+# macOS
+.DS_Store
+
+# 本機設定與金鑰
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json

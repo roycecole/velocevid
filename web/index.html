@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#B3B3E3">
+<meta name="description" content="在瀏覽器裡把影片轉成 MP3 等音檔，檔案不會上傳。">
+<title>影片轉音檔</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="影片轉音檔">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js" onerror="document.getElementById('load-fail').hidden=false"></script>
+</head>
+<body data-tab="edit">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M2 12h1.5M6 8.5v7M10 5v14M14 8v8M18 10.5v3M22 12h-1.5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M7 3v18M17 3v18M3 12h18M3 7.5h4M3 16.5h4M17 7.5h4M17 16.5h4"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 0 19M12 2.5a14.5 14.5 0 0 0 0 19"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1.5V5M15 1.5V5M9 19v3.5M15 19v3.5M1.5 9H5M1.5 15H5M19 9h3.5M19 15h3.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><text x="12" y="15.5" font-size="7.5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="system-ui">5</text></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><text x="12" y="15.5" font-size="7.5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="system-ui">5</text></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-zin" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.5" y2="16.5"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></symbol>
+  <symbol id="i-zout" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.5" y2="16.5"/><line x1="8" y1="11" x2="14" y2="11"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 18.5h4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M2 13h2M6 9v8M10 6v14M14 10v6M18 8v10M22 13h-2"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+</svg>
+
+<header class="app-header">
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg class="i"><use href="#i-logo"/></svg></span>
+    <span data-i18n="appName">影片轉音檔</span>
+  </a>
+  <div class="header-tools">
+    <span class="status" id="net" role="status"><span class="dot"></span><span class="txt" id="net-txt"></span></span>
+    <button class="btn soft sm install-btn" id="install-btn" type="button" hidden data-i18n-title="install" title="安裝 App"><svg class="i"><use href="#i-install"/></svg><span data-i18n="install">安裝 App</span></button>
+    <button class="icon-btn lang-btn" id="lang-btn" type="button" data-i18n-aria="langToggle" aria-label="切換成英文"><svg class="i"><use href="#i-globe"/></svg><span data-i18n="langLabel">EN</span></button>
+    <button class="icon-btn" id="theme-btn" type="button" data-i18n-aria="themeToggle" aria-label="切換深色模式"><svg class="i"><use href="#i-moon" id="theme-ic"/></svg></button>
+  </div>
+</header>
+
+<main id="home" class="home">
+  <h1 data-i18n="homeTitle">把影片變成聲音</h1>
+  <p class="lead" data-i18n="homeSub">在你的裝置上轉檔，檔案不會上傳。</p>
+  <div class="drop" id="home-drop">
+    <div class="big-ic"><svg class="i"><use href="#i-upload"/></svg></div>
+    <h2 data-i18n="dropTitle">把影片或音檔拖曳到這裡</h2>
+    <p data-i18n="dropOr">或</p>
+    <button class="btn primary" type="button" data-act="choose"><svg class="i"><use href="#i-folder"/></svg><span data-i18n="chooseFiles">選擇檔案</span></button>
+    <p class="hint"><span data-i18n="dropFormats">支援 MP4、MOV、MKV、WebM、AVI、MP3、M4A、WAV、FLAC、OGG、Opus</span><br><span class="size-limit">單檔上限 1.6 GB</span></p>
+  </div>
+  <div class="home-actions">
+    <button class="btn" type="button" data-act="rec-video"><svg class="i"><use href="#i-video"/></svg><span data-i18n="recVideo">錄影</span></button>
+    <button class="btn" type="button" data-act="rec-audio"><svg class="i"><use href="#i-mic"/></svg><span data-i18n="recAudio">錄音</span></button>
+    <button class="btn" type="button" data-act="mic-test"><svg class="i"><use href="#i-gauge"/></svg><span data-i18n="micTest">測試麥克風</span></button>
+    <button class="btn" type="button" data-act="sys-cam"><svg class="i"><use href="#i-camera"/></svg><span data-i18n="systemCamera">用系統相機</span></button>
+    <button class="btn soft" type="button" data-act="demo"><svg class="i"><use href="#i-sparkle"/></svg><span data-i18n="tryDemo">用範例試試看</span></button>
+  </div>
+  <footer class="home-foot">
+    <span><svg class="i"><use href="#i-lock"/></svg><span data-i18n="privacy">檔案只在你的裝置上處理，不會上傳</span></span>
+    <span class="engine-status" role="status"><svg class="i"><use href="#i-cpu"/></svg><span class="engine-txt">轉檔引擎尚未載入</span><button class="link engine-retry" type="button" data-act="retry" data-i18n="retry" hidden>重試</button><button class="link engine-get" type="button" data-act="get-engine" data-i18n="engineGet" hidden>立即下載</button></span>
+  </footer>
+</main>
+
+<main id="editor" class="editor" hidden>
+  <aside class="card panel-mat" aria-labelledby="mat-title">
+    <div class="card-h">
+      <h2 id="mat-title" data-i18n="materials">素材</h2><span class="count num" id="mat-count">0</span>
+      <label class="check-all" id="check-all-lbl" hidden><input type="checkbox" id="check-all"><span data-i18n="selectAll">全選</span></label>
+    </div>
+    <div class="mat-actions">
+      <button class="btn soft block" type="button" data-act="choose"><svg class="i"><use href="#i-upload"/></svg><span class="lbl" data-i18n="import">匯入</span></button>
+      <button class="icon-btn" type="button" data-act="rec-video" data-i18n-aria="recVideo" data-i18n-title="recVideo" aria-label="錄影" title="錄影"><svg class="i"><use href="#i-video"/></svg></button>
+      <button class="icon-btn" type="button" data-act="rec-audio" data-i18n-aria="recAudio" data-i18n-title="recAudio" aria-label="錄音" title="錄音"><svg class="i"><use href="#i-mic"/></svg></button>
+      <p class="hint size-limit">單檔上限 1.6 GB</p>
+      <p class="mat-sub"><button class="link" type="button" data-act="mic-test" data-i18n="micTest">測試麥克風</button></p>
+    </div>
+    <ul class="mat-list" id="mat-list"></ul>
+    <p class="drop-hint" data-i18n="dropHint">也可以把檔案拖曳到這裡</p>
+  </aside>
+
+  <section class="panel-pv" aria-labelledby="pv-title">
+    <h2 id="pv-title" class="sr" data-i18n="preview">預覽</h2>
+    <figure class="stage" id="stage">
+      <video id="pv-v" playsinline preload="auto" hidden></video>
+      <div class="audio-art" id="pv-art" hidden>
+        <svg class="i"><use href="#i-music"/></svg>
+        <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="stage-empty" id="pv-msg"></div>
+      <figcaption class="caption" id="pv-cap" hidden><span class="chip" id="cap-clip"></span><span class="chip" id="cap-name"></span><span class="chip num" id="cap-src"></span></figcaption>
+    </figure>
+    <div class="transport" role="group" data-i18n-aria="player" aria-label="播放控制">
+      <span class="time num"><span id="t-cur">0:00.0</span> <span class="tot">/ <span id="t-tot">0:00.0</span></span></span>
+      <button class="icon-btn" type="button" id="b-back" data-i18n-aria="back5" data-i18n-title="back5" aria-label="倒退 5 秒" title="倒退 5 秒"><svg class="i"><use href="#i-back"/></svg></button>
+      <button class="play-btn" type="button" id="b-play" data-i18n-aria="play" data-i18n-title="play" aria-label="播放（空白鍵）" title="播放（空白鍵）"><svg class="i fill"><use href="#i-play" id="play-ic"/></svg></button>
+      <button class="icon-btn" type="button" id="b-fwd" data-i18n-aria="fwd5" data-i18n-title="fwd5" aria-label="快轉 5 秒" title="快轉 5 秒"><svg class="i"><use href="#i-fwd"/></svg></button>
+      <span class="sep"></span>
+      <button class="icon-btn" type="button" id="b-loop" aria-pressed="false" data-i18n-aria="loop" data-i18n-title="loop" aria-label="循環播放" title="循環播放"><svg class="i"><use href="#i-repeat"/></svg></button>
+      <button class="icon-btn hide-sm" type="button" id="b-split2" data-i18n-aria="split" data-i18n-title="split" aria-label="在播放頭分割（S）" title="在播放頭分割（S）"><svg class="i"><use href="#i-scissors"/></svg></button>
+    </div>
+  </section>
+
+  <aside class="card panel-ex" aria-labelledby="ex-title">
+    <div class="card-h"><h2 id="ex-title" data-i18n="exportTitle">匯出設定</h2></div>
+    <form class="ex-form" id="ex-form" novalidate>
+      <fieldset id="fs-target">
+        <legend><span id="target-lbl" data-i18n="target">匯出內容</span>
+          <span class="seg-ctl" role="radiogroup" aria-labelledby="target-lbl" style="margin-left:auto">
+            <label><input type="radio" name="target" value="timeline"><span data-i18n="targetTimeline">時間軸</span></label>
+            <label><input type="radio" name="target" value="batch"><span data-i18n="targetBatch">逐檔轉換</span></label>
+          </span></legend>
+        <p class="hint" id="target-hint" style="margin-top:0"></p>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="format">格式</legend>
+        <div class="fmt-group" data-i18n="groupAudio">音訊</div>
+        <div class="chips" id="fmt-audio"></div>
+        <div class="fmt-group" data-i18n="groupVideo">影片</div>
+        <div class="chips" id="fmt-video"></div>
+        <p class="hint" id="fmt-note"></p>
+      </fieldset>
+      <fieldset id="fs-quality"></fieldset>
+      <fieldset id="fs-silence"></fieldset>
+      <fieldset>
+        <legend data-i18n="summary">摘要</legend>
+        <dl class="summary num" id="summary"></dl>
+        <button class="btn primary block" type="submit" id="b-export"><svg class="i"><use href="#i-download"/></svg><span id="export-lbl"></span></button>
+        <p class="hint" id="export-why"></p>
+        <p class="hint engine-status" role="status"><svg class="i"><use href="#i-cpu"/></svg><span class="engine-txt">轉檔引擎尚未載入</span><button class="link engine-retry" type="button" data-act="retry" data-i18n="retry" hidden>重試</button><button class="link engine-get" type="button" data-act="get-engine" data-i18n="engineGet" hidden>立即下載</button></p>
+      </fieldset>
+    </form>
+  </aside>
+
+  <section class="card panel-tl" aria-labelledby="tl-title">
+    <div class="tl-bar">
+      <h2 id="tl-title" data-i18n="timeline">時間軸</h2>
+      <span class="count num" id="tl-count"></span>
+      <div class="tools" role="toolbar" data-i18n-aria="timeline" aria-label="時間軸">
+        <button class="icon-btn" type="button" id="b-split" data-i18n-aria="split" data-i18n-title="split" aria-label="在播放頭分割（S）" title="在播放頭分割（S）"><svg class="i"><use href="#i-scissors"/></svg></button>
+        <button class="icon-btn" type="button" id="b-dup" data-i18n-aria="duplicate" data-i18n-title="duplicate" aria-label="複製片段（⌘/Ctrl+D）" title="複製片段（⌘/Ctrl+D）"><svg class="i"><use href="#i-copy"/></svg></button>
+        <button class="icon-btn" type="button" id="b-del" data-i18n-aria="delete" data-i18n-title="delete" aria-label="刪除片段（Delete）" title="刪除片段（Delete）"><svg class="i"><use href="#i-trash"/></svg></button>
+        <span class="sep"></span>
+        <button class="icon-btn" type="button" id="b-ml" data-i18n-aria="moveLeft" data-i18n-title="moveLeft" aria-label="往前移（Alt+←）" title="往前移（Alt+←）"><svg class="i"><use href="#i-left"/></svg></button>
+        <button class="icon-btn" type="button" id="b-mr" data-i18n-aria="moveRight" data-i18n-title="moveRight" aria-label="往後移（Alt+→）" title="往後移（Alt+→）"><svg class="i"><use href="#i-right"/></svg></button>
+        <span class="sep"></span>
+        <button class="icon-btn" type="button" id="b-zout" data-i18n-aria="zoomOut" data-i18n-title="zoomOut" aria-label="縮小" title="縮小"><svg class="i"><use href="#i-zout"/></svg></button>
+        <button class="icon-btn" type="button" id="b-zin" data-i18n-aria="zoomIn" data-i18n-title="zoomIn" aria-label="放大" title="放大"><svg class="i"><use href="#i-zin"/></svg></button>
+      </div>
+      <span class="right num" id="tl-total"></span>
+    </div>
+    <div class="tl-body">
+      <div class="tl-heads" aria-hidden="true">
+        <div class="tl-head v"><svg class="i"><use href="#i-film"/></svg><span data-i18n="trackVideo">影片</span></div>
+        <div class="tl-head a"><svg class="i"><use href="#i-music"/></svg><span data-i18n="trackAudio">音訊</span></div>
+      </div>
+      <div class="tl-scroll" id="tl-scroll">
+        <div class="tl-inner" id="tl-inner">
+          <div class="ruler" id="tl-ruler"></div>
+          <div class="tl-grid"></div>
+          <div id="tl-clips"></div>
+          <div class="tl-empty" id="tl-empty" hidden data-i18n="tlEmpty">從素材按「＋」把片段加到時間軸</div>
+          <div class="playhead" id="playhead"></div>
+        </div>
+      </div>
+    </div>
+    <p class="tl-foot" id="tl-foot"></p>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar" data-i18n-aria="tabs" hidden aria-label="分頁">
+  <button type="button" data-tab="media"><svg class="i"><use href="#i-folder"/></svg><span data-i18n="tabMedia">素材</span></button>
+  <button type="button" data-tab="edit" aria-current="page"><svg class="i"><use href="#i-scissors"/></svg><span data-i18n="tabEdit">剪輯</span></button>
+  <button type="button" data-tab="export"><svg class="i"><use href="#i-sliders"/></svg><span data-i18n="tabExport">匯出</span></button>
+</nav>
+
+<input type="file" id="cam-in" accept="video/*" capture="environment" hidden>
+<input type="file" id="file-in" accept="video/*,audio/*,.mkv,.avi,.opus,.flac" multiple hidden>
+
+<dialog id="dlg-export" aria-labelledby="exp-h">
+  <div class="dlg-h"><h2 id="exp-h"></h2><button class="icon-btn" type="button" id="exp-x" data-i18n-aria="close" hidden aria-label="關閉"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="dlg-b" id="exp-progress">
+    <p class="hint" id="exp-file"></p>
+    <progress id="exp-bar" max="100" value="0"></progress>
+    <div class="prog-row num"><output id="exp-pct">0%</output><span class="hint" id="exp-left"></span></div>
+    <p class="warn" role="note"><svg class="i"><use href="#i-alert"/></svg><span data-i18n="keepFront">轉檔時請讓這個分頁留在前景；切到背景會慢很多。</span></p>
+    <p class="sr" aria-live="polite" id="exp-live"></p>
+    <div class="dlg-f"><button class="btn" type="button" id="exp-cancel" data-i18n="cancel">取消</button></div>
+  </div>
+  <div class="dlg-b" id="exp-done" hidden>
+    <ul class="results" id="results"></ul>
+    <div class="dlg-f">
+      <button class="btn" type="button" id="b-zip" hidden><svg class="i"><use href="#i-archive"/></svg><span data-i18n="downloadZip">全部下載（zip）</span></button>
+      <button class="btn primary" type="button" id="b-done" data-i18n="done">完成</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-mic" aria-labelledby="mic-h">
+  <div class="dlg-h"><h2 id="mic-h" data-i18n="micTitle">測試麥克風</h2>
+    <form method="dialog"><button class="icon-btn" data-i18n-aria="close" aria-label="關閉"><svg class="i"><use href="#i-x"/></svg></button></form></div>
+  <div class="dlg-b">
+    <div class="row"><label for="mic-dev" data-i18n="micDevice">輸入裝置</label><select id="mic-dev" class="grow"></select></div>
+    <p class="hint" style="margin:0" data-i18n="micSpeak">對著麥克風說話，音量條會跟著動。</p>
+    <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mic-meter" data-i18n-aria="micLevel" aria-label="音量"><i id="mic-level"></i></div>
+    <div class="mic-status" id="mic-status" aria-live="polite"></div>
+    <div class="dlg-f">
+      <button class="btn" type="button" id="mic-rec3"><svg class="i"><use href="#i-mic"/></svg><span id="mic-rec3-lbl" data-i18n="micRec3">錄 3 秒試聽</span></button>
+      <form method="dialog"><button class="btn primary" data-i18n="done">完成</button></form>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-rec" class="full" aria-labelledby="rec-h">
+  <div class="dlg-h"><h2 id="rec-h"></h2>
+    <button class="icon-btn" type="button" id="rec-flip" data-i18n-aria="switchCam" data-i18n-title="switchCam" aria-label="切換前後鏡頭" title="切換前後鏡頭"><svg class="i"><use href="#i-flip"/></svg></button>
+    <button class="icon-btn" type="button" id="rec-x" data-i18n-aria="close" aria-label="關閉"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="dlg-b" id="rec-body">
+    <div class="viewfinder" id="rec-vf">
+      <video id="rec-video" muted playsinline autoplay hidden></video>
+      <div class="vf-badge"><span class="chip num"><span class="rec-dot"></span><span class="rec-t">0:00</span></span></div>
+    </div>
+    <div id="rec-audio-ui">
+      <div class="rec-time num rec-t">0:00</div>
+      <div class="rec-wave" id="rec-wave" aria-hidden="true"></div>
+      <p class="hint" style="text-align:center"><button class="link" type="button" data-act="mic-test" data-i18n="testMicFirst">先測試麥克風</button></p>
+    </div>
+    <div class="warn" id="rec-err" role="alert" hidden><svg class="i"><use href="#i-alert"/></svg><span><span id="rec-err-txt"></span> <button class="link" type="button" id="rec-retry" data-i18n="retry">重試</button></span></div>
+    <p class="hint rec-status" id="rec-status" aria-live="polite"></p>
+    <div class="rec-ctl">
+      <div class="side"><button class="icon-btn" type="button" id="rec-pause" disabled><svg class="i"><use href="#i-pause" id="rec-pause-ic"/></svg></button><span id="rec-pause-lbl" data-i18n="pauseRec">暫停</span></div>
+      <button class="rec-btn" type="button" id="rec-main" data-i18n-aria="start" aria-label="開始錄製"><i></i></button>
+      <div class="side"><button class="icon-btn" type="button" id="rec-done" disabled data-i18n-aria="finish" aria-label="完成"><svg class="i"><use href="#i-check"/></svg></button><span data-i18n="finish">完成</span></div>
+    </div>
+    <p class="sr" aria-live="polite" id="rec-live"></p>
+  </div>
+</dialog>
+
+<dialog id="dlg-recover" aria-labelledby="recover-h">
+  <div class="dlg-h"><h2 id="recover-h" data-i18n="recoverTitle">找到上次的錄製</h2></div>
+  <div class="dlg-b">
+    <p class="hint" id="recover-body"></p>
+    <ul class="recover-list" id="recover-list"></ul>
+    <div class="dlg-f">
+      <button class="btn" type="button" id="recover-del" data-i18n="recoverDelete">刪除</button>
+      <button class="btn primary" type="button" id="recover-add" data-i18n="recoverAdd">加回素材</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="update-bar" id="update-bar" role="status" hidden>
+  <svg class="i"><use href="#i-refresh"/></svg><span data-i18n="updateReady">有新版本，重新整理即可更新</span>
+  <button class="btn primary sm" type="button" id="update-now" data-i18n="updateNow">重新整理</button>
+  <button class="icon-btn" type="button" id="update-x" data-i18n-aria="close" aria-label="關閉"><svg class="i"><use href="#i-x"/></svg></button>
+</div>
+
+<dialog id="dlg-ios" aria-labelledby="ios-h">
+  <div class="dlg-h"><h2 id="ios-h" data-i18n="installIosTitle">加到主畫面</h2>
+    <form method="dialog"><button class="icon-btn" data-i18n-aria="close" aria-label="關閉"><svg class="i"><use href="#i-x"/></svg></button></form></div>
+  <div class="dlg-b">
+    <ol class="ios-steps" data-i18n-html="installIosSteps"><li>點 Safari 下方的「分享」按鈕 <svg class="i"><use href="#i-share"/></svg></li><li>往下滑，選「加入主畫面」</li><li>按「新增」，之後從主畫面開啟，沒有網路也能用</li></ol>
+    <div class="dlg-f"><form method="dialog"><button class="btn primary" data-i18n="done">完成</button></form></div>
+  </div>
+</dialog>
+
+<p class="load-fail" id="load-fail" role="alert" hidden>網頁沒有載入完整，請重新整理。<br>The page didn’t load completely. Please refresh.
+  <button class="btn primary sm" type="button" onclick="location.reload()">重新整理 Refresh</button></p>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
