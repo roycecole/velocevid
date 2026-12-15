@@ -41,12 +41,32 @@ let loading = null;
 let onLog = null;           // 目前這個工作的記錄處理函式
 let lastActivity = 0;
 
+/**
+ * 下載核心並回報進度。不用 @ffmpeg/util 的進度功能：伺服器壓縮傳送（Cloudflare、GitHub Pages）時沒有 Content-Length，
+ * 它會先讀完串流再讀一次而失敗。沒有總大小時用未壓縮的大小（約 32 MB）估計。
+ */
+const WASM_BYTES = 32e6;
+async function fetchWithProgress(url, type){
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const len = +res.headers.get('Content-Length') || 0;
+  const total = len && !res.headers.get('Content-Encoding') ? len : WASM_BYTES;
+  if (!res.body) return URL.createObjectURL(new Blob([await res.arrayBuffer()], { type }));
+  const reader = res.body.getReader(), parts = [];
+  let received = 0;
+  for (;;){
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); received += value.length;
+    engine.downloaded = Math.min(0.99, received / total); emit();
+  }
+  return URL.createObjectURL(new Blob(parts, { type }));
+}
+
 async function coreURLs(){
   if (urls) return urls;
   const js = `${CORE_DIR}ffmpeg-core.js`, wasm = `${CORE_DIR}ffmpeg-core.wasm`;
-  const wasmURL = await toBlobURL(wasm, 'application/wasm', true, ({ total, received }) => {
-    if (total > 0){ engine.downloaded = Math.min(1, received / total); emit(); }
-  });
+  const wasmURL = await fetchWithProgress(wasm, 'application/wasm');
   urls = {
     coreURL: MT ? await toBlobURL(js, 'text/javascript') : js,
     wasmURL,
