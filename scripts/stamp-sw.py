@@ -10,7 +10,7 @@
 import hashlib, pathlib, re, sys
 
 SKIP_DIRS = {'vendor/core', 'vendor/core-mt', 'media'}
-SKIP_FILES = {'sw.js'}
+SKIP_FILES = {'sw.js', 'CNAME'}   # CNAME 是給 GitHub Pages 看的設定，網站不會提供（404），放進快取會讓整個安裝失敗
 
 def assets(web: pathlib.Path):
     out = []

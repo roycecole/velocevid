@@ -1,7 +1,7 @@
 // 不用瀏覽器的快速測試：指令組裝、靜音區間、zip、語系檔。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { WEB } from './lib/browser.mjs';
 import * as F from '../web/js/formats.js';
@@ -77,4 +77,13 @@ test('網頁的預設文字和語系檔同步（部署前要執行 npm run stamp
   const stale = [...html.matchAll(/data-i18n="(\w+)"[^<>]*>([^<]*)</g)]
     .filter(([, k, v]) => k in zh && v.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>') !== zh[k]).map(m => m[1]);
   assert.deepEqual(stale, []);
+});
+
+test('Service Worker 的快取清單：每個檔案都存在，沒有網站不提供的檔案', () => {
+  const sw = readFileSync(join(WEB, 'sw.js'), 'utf8');
+  const block = sw.slice(sw.indexOf('// ASSETS-START'), sw.indexOf('// ASSETS-END'));
+  const files = [...block.matchAll(/'\.\/([^']*)'/g)].map(m => m[1]).filter(Boolean);
+  assert.ok(files.length > 20, `清單只有 ${files.length} 個檔案`);
+  assert.deepEqual(files.filter(f => !existsSync(join(WEB, f))), []);
+  assert.deepEqual(files.filter(f => /(^|\/)(CNAME|\.[^/]+)$/.test(f)), []);
 });

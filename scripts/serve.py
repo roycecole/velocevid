@@ -37,6 +37,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self):
+        # 模擬 GitHub Pages：CNAME 是給它看的設定，不會對外提供
+        if not self.isolation and self.path.split('?')[0] == '/CNAME':
+            self.send_error(404); return
         sw = pathlib.Path(self.directory) / 'sw.js'
         if self.path.split('?')[0] == '/sw.js' and sw.exists() and '// ASSETS-START' in sw.read_text(encoding='utf-8'):
             body = stamp_sw.stamped(pathlib.Path(self.directory)).encode('utf-8')
