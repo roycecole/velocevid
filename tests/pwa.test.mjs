@@ -177,6 +177,16 @@ await runTest({ site: SITE, port: 8191, debugPort: 9431, pages: true }, async s 
       check(`寬度 ${w}${tab ? ' ' + tab : ''} 沒有橫向捲軸`, o.sw <= o.cw, JSON.stringify(o));
     }
   }
+  // 手機橫放：剪輯分頁剛好一個畫面（預覽＋時間軸），錄影的按鈕都在畫面內
+  await s.viewport(812, 375, true);
+  await ev(`document.querySelector('#tabbar [data-tab=edit]').click(); return 1`); await sleep(500);
+  r = await ev(`const tb = document.querySelector('#tabbar').getBoundingClientRect(), tl = document.querySelector('#tl-scroll').getBoundingClientRect();
+    return { sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, vh: innerHeight, rail: Math.round(tb.width), tlBottom: Math.round(tl.bottom) }`);
+  check('手機橫放：剪輯分頁一個畫面放得下、分頁列在側邊', r.sw <= 812 && r.sh <= r.vh && r.rail < 120 && r.tlBottom <= r.vh, JSON.stringify(r));
+  r = await ev(`document.querySelector('.mat-actions [data-act=rec-video]').click(); await new Promise(r => setTimeout(r, 1200));
+    const d = document.querySelector('#dlg-rec'), b = ['rec-main', 'rec-done', 'rec-pause'].map(id => document.getElementById(id).getBoundingClientRect().bottom);
+    const out = { sh: d.scrollHeight, ch: d.clientHeight, maxBottom: Math.round(Math.max(...b)) }; document.querySelector('#rec-x').click(); return out;`);
+  check('手機橫放：錄影按鈕都在畫面內', r.sh <= r.ch && r.maxBottom <= 375, JSON.stringify(r));
   check('主控台沒有錯誤', s.consoleErrors.length === 0, s.consoleErrors.slice(0, 5).join(' | '));
 });
 rmSync(SITE, { recursive: true, force: true });

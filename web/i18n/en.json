@@ -33,8 +33,6 @@
   "bigFileHint": "Large file — may run out of memory on a phone",
   "dropHint": "You can also drop files here",
   "unsupported": "Not supported: {n}",
-  "sizeLimit": "Up to {max} per file",
-  "tooBig": "Over the {max} per-file limit, not added: {n}",
   "added": "Added {n} file(s)",
   "removed": "Removed “{n}”",
   "preview": "Preview",

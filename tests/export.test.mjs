@@ -78,5 +78,16 @@ await runTest({ port: 8193, debugPort: 9433 }, async s => {
     check('1 小時影片 + 靜音壓縮，和命令列版一樣長', bigS.status === 'ok' && (!FF || Math.abs(webLecture - cliLecture) < 0.2),
       `${bigS.sec} 秒；網頁版 ${webLecture} 秒，命令列版 ${cliLecture} 秒`);
   }
+  if (FULL){
+    log('2.4 GB 影片');
+    await s.goto(s.URL0 + '?huge=1');
+    await waitFor(READY, 60000);
+    await s.setFiles('#file-in', [join(MEDIA, 'big-2.4gb.mp4')]);
+    await waitFor(`__app.state.items[0]?.status === 'ready' || __app.state.items[0]?.status === 'error'`, 120000, 'huge probe');
+    const item = await ev(`const i = __app.state.items[0]; return { status: i.status, size: i.size, dur: i.info?.duration }`);
+    check('匯入 2.4 GB 影片（沒有大小限制）', item.status === 'ready' && item.size > 2.1e9 && Math.abs(item.dur - 960) < 2, JSON.stringify(item));
+    const huge = await s.exportAs('mp3', { silence: false });
+    check('2.4 GB 影片轉 MP3（讀到 2 GB 之後的部分）', huge.status === 'ok' && Math.abs(huge.playDur - 960) < 2, `${huge.sec} 秒，長度 ${huge.playDur}`);
+  }
   check('主控台沒有錯誤', s.consoleErrors.length === 0, s.consoleErrors.slice(0, 5).join(' | '));
 });
