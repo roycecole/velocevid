@@ -140,7 +140,7 @@
   "trackAudio": "Audio",
   "tlEmpty": "Add clips with ＋ in Media",
   "total": "Total {d}",
-  "shortcuts": "Shortcuts: <kbd>Space</kbd> play　<kbd>S</kbd> split　<kbd>I</kbd>/<kbd>O</kbd> set start/end to playhead　<kbd>Delete</kbd> remove　<kbd>⌘/Ctrl</kbd>+<kbd>D</kbd> duplicate　<kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> reorder　<kbd>←</kbd><kbd>→</kbd> move playhead (<kbd>Shift</kbd> for 1 s)　Drag clips to reorder",
+  "shortcuts": "Shortcuts: <kbd>Space</kbd> play　<kbd>⌘/Ctrl</kbd>+<kbd>Z</kbd> undo (<kbd>Shift</kbd> to redo)　<kbd>S</kbd> split　<kbd>I</kbd>/<kbd>O</kbd> set start/end to playhead　<kbd>Delete</kbd> remove　<kbd>⌘/Ctrl</kbd>+<kbd>D</kbd> duplicate　<kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> reorder　<kbd>←</kbd><kbd>→</kbd> move playhead (<kbd>Shift</kbd> for 1 s)　Drag clips to reorder",
   "clipLabel": "Clip {i}: {name}, {d}",
   "handleStart": "Clip {i} start",
   "handleEnd": "Clip {i} end",
@@ -245,5 +245,9 @@
   "persistOff": "The browser may clear it when space runs low; just reconnect to download again",
   "recNoSpace": "Not enough storage (about {free} left for this site). Free up some space before recording.",
   "recSpaceLow": "Storage left for about {min} min of recording. It will stop and save automatically when full.",
-  "recSpaceStop": "Storage almost full. Recording stopped and saved."
+  "recSpaceStop": "Storage almost full. Recording stopped and saved.",
+  "undo": "Undo (⌘/Ctrl+Z)",
+  "redo": "Redo (⌘/Ctrl+Shift+Z)",
+  "undone": "Undone",
+  "redone": "Redone"
 }

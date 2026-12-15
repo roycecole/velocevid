@@ -59,6 +59,7 @@ export function addItem(item, { select = true, seek = false } = {}){
   tl.segments.push(s);
   if (select) tl.selected = s.id;
   if (seek){ pause(); tl.playhead = total() - d; }
+  record('add');
   return s;
 }
 export function removeItem(itemId){
@@ -67,6 +68,10 @@ export function removeItem(itemId){
   tl.segments = tl.segments.filter(s => s.itemId !== itemId);
   if (!tl.segments.some(s => s.id === tl.selected)) tl.selected = null;
   tl.playhead = clamp(tl.playhead, 0, total());
+  // 素材整個移除了：歷史裡也去掉它的片段，復原時不會出現找不到檔案的片段
+  for (const h of [...hist.undo, ...hist.redo]) h.segs = h.segs.filter(s => s.itemId !== itemId);
+  hist.undo = hist.undo.filter((h, i, a) => i === 0 || !sameSegs(h.segs, a[i - 1].segs));
+  base = snap();
 }
 /** 轉檔引擎讀到的長度和瀏覽器猜的不同：整支的片段跟著改，其他片段夾在新長度內 */
 export function itemDurationChanged(item, oldDur){
@@ -77,6 +82,7 @@ export function itemDurationChanged(item, oldDur){
     s.out = Math.min(s.out, d);
     s.in = Math.min(s.in, Math.max(0, s.out - MIN_SEG));
   }
+  base = snap();   // 自動修正，不算一步編輯
 }
 export const itemInTimeline = id => tl.segments.some(s => s.itemId === id);
 /** 把播放頭移到這個素材的第一個片段 */
@@ -187,6 +193,8 @@ function updateTools(){
   $('#b-ml').disabled = sel <= 0;
   $('#b-mr').disabled = sel < 0 || sel >= tl.segments.length - 1;
   $('#b-zout').disabled = tl.zoomIdx === 0;
+  $('#b-undo').disabled = !hist.undo.length;
+  $('#b-redo').disabled = !hist.redo.length;
   $('#b-zin').disabled = tl.zoomIdx >= ZOOMS.length - 1 || fit * ZOOMS[tl.zoomIdx + 1] > MAX_PPS * 1.5;
   $('#b-play').disabled = !tl.segments.length;
 }
@@ -294,8 +302,47 @@ function tick(now){
 }
 export function seek(time){ tl.playhead = clamp(time, 0, total()); renderPreview(); }
 
+/* ================= 復原／重做 ================= */
+// 每次編輯完記下「編輯前」的狀態。快照只存片段清單（很小），素材檔案本身不複製。
+// 連續的同類小動作（例如用方向鍵一格一格微調把手、一次匯入多個檔案）1 秒內合併成一步。
+const HIST_MAX = 100;
+const hist = { undo: [], redo: [], key: null, at: 0 };
+const snap = () => ({ segs: tl.segments.map(s => ({ ...s })), sel: tl.selected, ph: tl.playhead });
+const sameSegs = (a, b) => a.length === b.length && a.every((s, i) => s.id === b[i].id && s.in === b[i].in && s.out === b[i].out);
+let base = snap();
+function record(key = null){
+  const cur = snap(), now = Date.now();
+  if (sameSegs(cur.segs, base.segs)){ base = cur; return; }
+  const merge = key && key === hist.key && now - hist.at < 1000;
+  if (!merge){ hist.undo.push(base); if (hist.undo.length > HIST_MAX) hist.undo.shift(); }
+  hist.redo = []; hist.key = key; hist.at = now; base = cur;
+}
+/** 還原快照：素材已經移除的片段丟掉，長度夾在素材長度內 */
+function restore(s){
+  tl.segments = s.segs.filter(x => ctx.getItem(x.itemId)).map(x => {
+    const max = itemDur(ctx.getItem(x.itemId)) || x.out;
+    const out = Math.min(x.out, max);
+    return { ...x, out, in: Math.min(x.in, Math.max(0, out - MIN_SEG)) };
+  });
+  tl.selected = tl.segments.some(x => x.id === s.sel) ? s.sel : null;
+  tl.playhead = clamp(s.ph, 0, total());
+}
+function step(from, to, msg){
+  if (!from.length || !ctx.canEdit()) return;
+  pause();
+  to.push(snap());
+  restore(from.pop());
+  base = snap(); hist.key = null;
+  tl.edited = true; render(); ctx.onChange(); ctx.toast(t(msg));
+  scrollToPlayhead();
+}
+export const undo = () => step(hist.undo, hist.redo, 'undone');
+export const redo = () => step(hist.redo, hist.undo, 'redone');
+export const canUndo = () => hist.undo.length > 0;
+export const canRedo = () => hist.redo.length > 0;
+
 /* ================= 編輯 ================= */
-function changed(){ tl.edited = true; render(); ctx.onChange(); }
+function changed(key){ tl.edited = true; record(key); render(); ctx.onChange(); }
 function split(){
   const h = segAt(tl.playhead);
   if (!h || h.src - h.seg.in <= MIN_SEG || h.seg.out - h.src <= MIN_SEG){ ctx.toast(t('splitFail')); return; }
@@ -447,7 +494,7 @@ export function initTimeline(c){
       else if (l) s.in = clamp(s.in + d, 0, s.out - MIN_SEG); else s.out = clamp(s.out + d, s.in + MIN_SEG, max);
       const st = segStarts()[tl.segments.indexOf(s)];
       tl.playhead = l ? st : st + segDur(s) - 0.01;
-      changed(); $(`.clip[data-id="${s.id}"] .handle.${h.dataset.h}`)?.focus(); return;
+      changed('key-' + s.id + h.dataset.h); $(`.clip[data-id="${s.id}"] .handle.${h.dataset.h}`)?.focus(); return;
     }
     if (clip && !h && (e.key === 'Enter' || e.key === ' ')){
       e.preventDefault(); e.stopPropagation();
@@ -461,6 +508,7 @@ export function initTimeline(c){
   $('#b-loop').onclick = e => { tl.loop = !tl.loop; e.currentTarget.setAttribute('aria-pressed', tl.loop); };
   $('#b-split').onclick = $('#b-split2').onclick = split;
   $('#b-del').onclick = del; $('#b-dup').onclick = dup;
+  $('#b-undo').onclick = undo; $('#b-redo').onclick = redo;
   $('#b-ml').onclick = () => move(-1); $('#b-mr').onclick = () => move(1);
   $('#b-zin').onclick = () => zoom(1); $('#b-zout').onclick = () => zoom(-1);
 
@@ -470,7 +518,9 @@ export function initTimeline(c){
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag) || e.target.isContentEditable || e.target.closest('.handle')) return;
     const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
     const inForm = e.target.closest('#ex-form, .tabbar');
-    if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'A'){ e.preventDefault(); tl.playing ? pause() : play(); }
+    if (k === 'z' && mod){ e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if (k === 'y' && mod){ e.preventDefault(); redo(); }
+    else if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'A'){ e.preventDefault(); tl.playing ? pause() : play(); }
     else if (k === 's' && !mod && !e.altKey){ e.preventDefault(); split(); }
     else if ((e.key === 'Delete' || e.key === 'Backspace') && !mod){ e.preventDefault(); del(); }
     else if (k === 'd' && mod){ e.preventDefault(); dup(); }
