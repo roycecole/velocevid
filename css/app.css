@@ -364,7 +364,7 @@ progress::-moz-progress-bar{background:var(--primary);border-radius:99px}
   .time{font-size:14px;padding:0 6px}
   .panel-ex .ex-form{grid-template-columns:minmax(0,1fr)}
   /* 剪輯分頁：預覽 + 垂直時間軸剛好填滿一個畫面，時間軸在自己的區域內上下捲動 */
-  body[data-tab=edit] .editor{display:flex;flex-direction:column;height:calc(100dvh - 64px - 76px - env(safe-area-inset-bottom));overflow:hidden}
+  body[data-tab=edit] .editor{display:flex;flex-direction:column;align-items:stretch;height:calc(100dvh - 64px - 76px - env(safe-area-inset-bottom));overflow:hidden}
   body[data-tab=edit] .panel-pv{position:static;flex:none}
   body[data-tab=edit] .panel-tl{flex:1;min-height:0;display:flex;flex-direction:column}
   body[data-tab=edit] .panel-tl .tl-body{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr)}

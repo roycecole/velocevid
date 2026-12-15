@@ -1,7 +1,7 @@
 // Service Worker：離線快取、補上多執行緒需要的 COOP/COEP 標頭、接收 Android「分享」進來的檔案。
 // 網頁的檔案清單和版本號由 scripts/stamp-sw.py 產生，部署前執行一次（開發伺服器會自動產生）。
 // ASSETS-START
-const VERSION = '1357b40633fb';
+const VERSION = '38ded9132272';
 const ASSETS = [
   './CNAME',
   './css/app.css',
