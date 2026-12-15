@@ -63,9 +63,8 @@ function updateNet(){
   $('#net').title = t(ready ? 'offlineReadyHint' : pwa.supported ? 'offlineNotYet' : 'offlineUnsupported')
     + (ready && storage.persisted !== null ? '\n' + t(storage.persisted ? 'persistOn' : 'persistOff') : '');
 }
-function renderLimit(){ $$('.size-limit').forEach(el => { el.textContent = t('sizeLimit', { max: fmtBytes(MAX_FILE_BYTES) }); }); }
 function renderAll(){
-  updateNet(); renderLimit(); renderEngine(); renderMaterials(); TL.render(); renderExport();
+  updateNet(); renderEngine(); renderMaterials(); TL.render(); renderExport();
   $('#tl-foot').innerHTML = t('shortcuts');
   $('#b-play').setAttribute('aria-label', t(tl.playing ? 'pause' : 'play'));
 }
@@ -118,20 +117,17 @@ conn?.addEventListener?.('change', () => { if (engineDeferred && !metered()) aut
 const AUDIO_EXT = /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|weba|wma|aiff?)$/i;
 const VIDEO_EXT = /\.(mp4|m4v|mov|mkv|webm|avi|3gp|ts|mts|m2ts|wmv|flv)$/i;
 const acceptable = f => /^(video|audio)\//.test(f.type) || AUDIO_EXT.test(f.name) || VIDEO_EXT.test(f.name);
-/** 單檔大小上限（1.6 GB）。超過的檔案在匯入時就擋下，不交給轉檔引擎 */
-export const MAX_FILE_BYTES = 1.6e9;
-const tooBig = f => f.size > MAX_FILE_BYTES;
+/** 錄製的單檔上限（1.6 GB），快到時自動停止並保存。匯入的檔案沒有大小限制（直接掛載讀取，不複製進記憶體） */
+export const REC_MAX_BYTES = 1.6e9;
 
 /** @param meta 錄製的檔案：{ rec: true, stored: OPFS 檔名, recDur: 錄製秒數 } */
 function importFiles(list, meta = {}){
   const files = [...list];
   const bad = files.filter(f => !acceptable(f));
-  const big = files.filter(f => acceptable(f) && tooBig(f));
-  const ok = files.filter(f => acceptable(f) && !tooBig(f));
+  const ok = files.filter(acceptable);
   const names = list => list.map(f => f.name).join(getLang() === 'zh' ? '、' : ', ');
   const problems = [
     bad.length ? t('unsupported', { n: names(bad) }) : '',
-    big.length ? t('tooBig', { max: fmtBytes(MAX_FILE_BYTES), n: names(big) }) : '',
   ].filter(Boolean);
   if (problems.length) toast(problems.join(getLang() === 'zh' ? '；' : '; '), 6000);
   if (!ok.length) return;
@@ -748,7 +744,7 @@ TL.initTimeline({
   canEdit: () => !state.exporting,
 });
 initRecorder({
-  addFiles: importFiles, toast, maxBytes: MAX_FILE_BYTES,
+  addFiles: importFiles, toast, maxBytes: REC_MAX_BYTES,
   canRecord: () => !state.exporting,
 });
 engine.subscribe(renderEngine);

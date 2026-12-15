@@ -33,8 +33,6 @@
   "bigFileHint": "檔案很大，在手機上可能會記憶體不足",
   "dropHint": "也可以把檔案拖曳到這裡",
   "unsupported": "不支援的檔案：{n}",
-  "sizeLimit": "單檔上限 {max}",
-  "tooBig": "超過單檔上限 {max}，無法加入：{n}",
   "added": "已加入 {n} 個檔案",
   "removed": "已移除「{n}」",
   "preview": "預覽",
