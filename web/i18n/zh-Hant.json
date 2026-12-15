@@ -140,7 +140,7 @@
   "trackAudio": "音訊",
   "tlEmpty": "從素材按「＋」把片段加到時間軸",
   "total": "總長 {d}",
-  "shortcuts": "快捷鍵：<kbd>空白</kbd> 播放　<kbd>S</kbd> 分割　<kbd>I</kbd>/<kbd>O</kbd> 起點/終點設到播放頭　<kbd>Delete</kbd> 刪除　<kbd>⌘/Ctrl</kbd>+<kbd>D</kbd> 複製　<kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> 調整順序　<kbd>←</kbd><kbd>→</kbd> 移動播放頭（加 <kbd>Shift</kbd> 一次 1 秒）　拖曳片段可以排序",
+  "shortcuts": "快捷鍵：<kbd>空白</kbd> 播放　<kbd>⌘/Ctrl</kbd>+<kbd>Z</kbd> 復原（加 <kbd>Shift</kbd> 重做）　<kbd>S</kbd> 分割　<kbd>I</kbd>/<kbd>O</kbd> 起點/終點設到播放頭　<kbd>Delete</kbd> 刪除　<kbd>⌘/Ctrl</kbd>+<kbd>D</kbd> 複製　<kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> 調整順序　<kbd>←</kbd><kbd>→</kbd> 移動播放頭（加 <kbd>Shift</kbd> 一次 1 秒）　拖曳片段可以排序",
   "clipLabel": "片段 {i}：{name}，{d}",
   "handleStart": "片段 {i} 起點",
   "handleEnd": "片段 {i} 終點",
@@ -245,5 +245,9 @@
   "persistOff": "瀏覽器空間不足時可能清除，重新連線下載即可",
   "recNoSpace": "裝置空間不足（這個網站只剩約 {free} 可用），請先清出空間再錄製",
   "recSpaceLow": "裝置空間約可再錄 {min} 分鐘，快滿時會自動停止並保存",
-  "recSpaceStop": "裝置空間快滿了，已自動停止並保存錄製"
+  "recSpaceStop": "裝置空間快滿了，已自動停止並保存錄製",
+  "undo": "復原（⌘/Ctrl+Z）",
+  "redo": "重做（⌘/Ctrl+Shift+Z）",
+  "undone": "已復原",
+  "redone": "已重做"
 }

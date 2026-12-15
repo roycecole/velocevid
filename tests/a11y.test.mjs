@@ -100,6 +100,13 @@ await runTest({ port: 8192, debugPort: 9432 }, async session => {
   const afterDel = await s.ev(`return __app.tl.segments.map(s => [s.in, s.out])`);
   s.check('鍵盤：Shift+→ 移動播放頭、S 分割、Delete 刪除', afterSplit.length === 2 && afterDel.length === 1 && Math.abs(ph - 8) < 0.05,
     JSON.stringify({ ph, afterSplit, afterDel }));
+  // 復原／重做：⌘/Ctrl+Z 把刪掉的片段加回來，⌘/Ctrl+Shift+Z 再刪掉
+  const SEGS = `return __app.tl.segments.map(s => [s.in, s.out])`;
+  await key('z', 2); const afterUndo = await s.ev(SEGS);
+  await key('z', 2); const afterUndo2 = await s.ev(SEGS);
+  await key('z', 2 | 8); await key('z', 2 | 8); const afterRedo = await s.ev(SEGS);
+  s.check('鍵盤：Ctrl+Z 復原、Ctrl+Shift+Z 重做', afterUndo.length === 2 && afterUndo2.length === 1 && afterUndo2[0][1] === 20 && JSON.stringify(afterRedo) === JSON.stringify(afterDel),
+    JSON.stringify({ afterUndo, afterUndo2, afterRedo }));
   r = await tabTo(`document.activeElement?.id === 'b-export'`);
   const tabsToExport = r.tabs;
   await key('Enter');

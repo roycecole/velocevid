@@ -375,7 +375,7 @@ progress::-moz-progress-bar{background:var(--primary);border-radius:99px}
   .tl-bar .right{order:-1;margin:0 4px 0 auto}
   .tl-bar .tools{width:100%;justify-content:space-between}
   .tl-bar .tools .sep{display:none}
-  .tl-bar .tools .icon-btn{width:40px}
+  .tl-bar .tools .icon-btn{width:36px}
   .tl-foot{display:none}
   .tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);
     border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
