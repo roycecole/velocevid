@@ -147,6 +147,7 @@ function renderTimeline(){
   let ticks = '';
   for (let s = 0; PAD + s * pps <= innerW - (v ? 8 : 20); s += step) ticks += `<span class="tick" style="${POS()}:${PAD + s * pps}px">${step < 1 ? fmtTC(s) : fmtShort(s)}</span>`;
   $('#tl-ruler').innerHTML = ticks;
+  $('#tl-ruler-r').innerHTML = v ? ticks : '';   // 手機：右側也有一條，右手拇指也能拖
   const starts = segStarts();
   $('#tl-clips').innerHTML = tl.segments.map((s, i) => {
     const it = ctx.getItem(s.itemId);
@@ -427,7 +428,7 @@ export function initTimeline(c){
     const handle = e.target.closest('.handle'); const clip = e.target.closest('.clip');
     if (handle){ startHandleDrag(e, handle, clip); return; }
     if (clip){ startClipDrag(e, clip); return; }
-    // 垂直時間軸：只有拖曳左側刻度尺才移動播放頭，其他空白處留給手指上下捲動
+    // 垂直時間軸：只有拖曳左右兩側的刻度尺才移動播放頭，中間留給手指上下捲動
     if (vert() && !e.target.closest('.ruler, .playhead')) return;
     e.preventDefault(); inner.setPointerCapture(e.pointerId); seek(timeFromPtr(e));
     const mv = ev => seek(timeFromPtr(ev));
