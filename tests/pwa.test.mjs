@@ -177,6 +177,14 @@ await runTest({ site: SITE, port: 8191, debugPort: 9431, pages: true }, async s 
       check(`寬度 ${w}${tab ? ' ' + tab : ''} 沒有橫向捲軸`, o.sw <= o.cw, JSON.stringify(o));
     }
   }
+  // 手機直放各種寬度：剪輯分頁的預覽和時間軸都要撐滿（內容少時也不能縮成內容寬度）
+  for (const w of [360, 390, 430, 460]){
+    await s.viewport(w, 900, true);
+    await ev(`document.querySelector('#tabbar [data-tab=edit]').click(); return 1`); await sleep(300);
+    r = await ev(`const e = document.querySelector('.editor').getBoundingClientRect().width, f = s => document.querySelector(s).getBoundingClientRect().width;
+      return { editor: Math.round(e), pv: Math.round(f('.panel-pv')), tl: Math.round(f('.panel-tl')) }`);
+    check(`寬度 ${w} 剪輯分頁滿版`, r.editor - r.pv <= 30 && r.editor - r.tl <= 30, JSON.stringify(r));
+  }
   // 手機橫放：剪輯分頁剛好一個畫面（預覽＋時間軸），錄影的按鈕都在畫面內
   await s.viewport(812, 375, true);
   await ev(`document.querySelector('#tabbar [data-tab=edit]').click(); return 1`); await sleep(500);
